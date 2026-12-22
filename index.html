@@ -203,7 +203,7 @@
       <div class="meta">
         <div>
           <span class="meta-label">Effective Date</span>
-          <span class="meta-value">21 December 2026</span>
+          <span class="meta-value">22 December 2026</span>
         </div>
         <div>
           <span class="meta-label">Publisher</span>
@@ -221,21 +221,24 @@
           <span class="meta-label">Contact Page Origin</span>
           <span class="meta-value"><a href="https://parkping-qr.leafykelp32.chatgpt.site" rel="noopener noreferrer">parkping-qr.leafykelp32.chatgpt.site</a></span>
         </div>
+        <div>
+          <span class="meta-label">Private Push Relay (v2.0.0+)</span>
+          <span class="meta-value"><a href="https://parkping-relay-backend.onrender.com/health" rel="noopener noreferrer">parkping-relay-backend.onrender.com</a></span>
+        </div>
       </div>
     </header>
 
     <div class="callout" role="note">
-      <strong>Important disclosure:</strong> This app creates printable parking stickers so people can contact a vehicle owner. It <strong>does not</strong> provide masked calls, anonymous messaging, or encryption of the contact details embedded in a QR code.
+      <strong>Important disclosure:</strong> In <strong>Direct call</strong> and <strong>Contact page</strong> modes, phone numbers are encoded directly (plain <code>tel:</code> link or reversible Base64) and are visible to anyone who scans the QR code. In the optional <strong>Private Push Alerts</strong> mode (v2.0.0+ <em>Alerts</em> tab), no phone number is stored or encoded — alerts arrive as Android push notifications instead. This app does <strong>not</strong> provide masked voice calling.
     </div>
 
     <section>
       <h2>1. Summary</h2>
       <ul>
-        <li>No account or login is required.</li>
-        <li>No ads, tracking SDKs, or analytics are included.</li>
-        <li>No contact details are collected, shared, or uploaded to a server by this Android app.</li>
-        <li>The app requests <strong>no runtime or network permissions</strong> (no internet, camera, location, contacts, phone, SMS, or broad storage access).</li>
-        <li>All QR codes are generated locally and offline on your device.</li>
+        <li>No account, email login, ads, tracking SDKs, or analytics are included.</li>
+        <li><strong>Offline edition (v1.0.0) &amp; Direct call / Contact page modes:</strong> Work 100% offline with zero data uploaded to any server. Version 1.0.0 requests zero runtime or network permissions.</li>
+        <li><strong>Optional Private Push Alerts (v2.0.0+ <em>Alerts</em> tab):</strong> Uses <code>INTERNET</code> and <code>POST_NOTIFICATIONS</code> only to deliver anonymous push alerts via Firebase Cloud Messaging when someone scans your Private Alert QR sticker.</li>
+        <li>The app never requests camera, location, contacts, phone, SMS, or broad storage permissions.</li>
       </ul>
     </section>
 
@@ -272,24 +275,42 @@
     </section>
 
     <section>
-      <h2>5. Deleting Your Data</h2>
+      <h2>5. Optional Private Push Alerts (v2.0.0+ <em>Alerts</em> Tab)</h2>
+      <p>Creating a <strong>Private Alert Tag</strong> is completely optional. If you choose to create one:</p>
       <ul>
-        <li>You can delete an individual saved tag from <strong>My tags</strong>, or remove all saved tags from <strong>Help &amp; privacy &rarr; Delete all saved tags</strong>.</li>
-        <li>Deleting a saved tag removes only the local record on your phone. <strong>Printed stickers, screenshots, shared links, and exported PNG/PDF files will continue to work.</strong> To stop people from using a physical sticker, remove it from your vehicle.</li>
+        <li><strong>Data stored on our relay server:</strong> Your device's Firebase Cloud Messaging (FCM) push token (solely to deliver notifications), optional vehicle label (up to 16 characters), vehicle type, last-4 plate check setting, and a one-way SHA-256 hash of your tag's management token. Your raw management token stays only on your phone.</li>
+        <li><strong>No phone numbers stored:</strong> Phone numbers are never requested, sent to, stored on, or encoded inside a Private Alert Tag. Bystander phone numbers are not collected.</li>
+        <li><strong>Alert history &amp; retention:</strong> Sanitized event metadata (preset alert reason, channel, delivery status, timestamp) is kept so you can view recent activity and monthly quota, and is automatically deleted after <strong>30 days</strong>.</li>
+        <li><strong>Pause &amp; immediate deletion:</strong> Pause a tag anytime to block all incoming alerts. Deleting a tag in the <em>Alerts</em> tab immediately deletes the tag record, FCM token, and alert events from our server and from your phone (printed copies stop working immediately).</li>
+        <li><strong>Security in transit:</strong> All requests between the app, scanner web page, relay server, database, and Firebase use HTTPS / verified TLS.</li>
       </ul>
     </section>
 
     <section>
-      <h2>6. Third-Party Services</h2>
+      <h2>6. Deleting Your Data</h2>
+      <ul>
+        <li>For offline tags, delete an individual saved tag from <strong>My tags</strong>, or remove all saved tags from <strong>Help &amp; privacy &rarr; Delete all saved tags</strong>. Deleting an offline tag removes only the local record on your phone — <strong>printed offline stickers, screenshots, shared links, and exported PNG/PDF files will continue to work.</strong></li>
+        <li>For Private Alert Tags (v2.0.0+), delete any tag from the <strong>Alerts</strong> tab to erase both the local copy and server data immediately (printed Private Alert stickers stop working right away).</li>
+        <li>For manual deletion support, email <a href="mailto:zohebalikhandigital@gmail.com">zohebalikhandigital@gmail.com</a>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Third-Party Services</h2>
       <ul>
         <li><strong>External web browser:</strong> Tapping <strong>Open page</strong> hands the link to the user's chosen browser app.</li>
-        <li><strong>Hosted Contact page:</strong> Visitors scanning a Contact page QR code visit <code>https://parkping-qr.leafykelp32.chatgpt.site</code> over HTTPS. That website is loaded in the visitor's browser, not inside the Android app, and may be subject to its hosting provider's standard server/network logs.</li>
-        <li><strong>Phone dialler &amp; WhatsApp:</strong> Any subsequent phone call or WhatsApp message is handled solely by the visitor's device apps and WhatsApp (Meta Platforms, Inc.) under their respective terms and privacy policies.</li>
+        <li><strong>Hosted Contact page (offline Contact page mode):</strong> Visitors scanning a Contact page QR code visit <code>https://parkping-qr.leafykelp32.chatgpt.site</code> over HTTPS. That website is loaded in the visitor's browser and may be subject to its hosting provider's standard server/network logs.</li>
+        <li><strong>Private Push Relay infrastructure (v2.0.0+ Private Alert Tags only):</strong>
+          <strong>Render</strong> (Oregon, USA) hosts the HTTPS relay API (<code>parkping-relay-backend.onrender.com</code>);
+          <strong>Neon</strong> (AWS US West 2, Oregon, USA) hosts the PostgreSQL database over verified TLS;
+          <strong>Google Firebase Cloud Messaging (FCM)</strong> delivers push notifications from the relay backend to your Android device.
+        </li>
+        <li><strong>Phone dialler &amp; WhatsApp:</strong> Any subsequent phone call or WhatsApp message in offline modes is handled solely by the visitor's device apps and WhatsApp (Meta Platforms, Inc.) under their respective terms and privacy policies.</li>
       </ul>
     </section>
 
     <section>
-      <h2>7. Contact</h2>
+      <h2>8. Contact</h2>
       <p>If you have questions about this privacy policy or <strong>Vehicle Owner Contact QR</strong>, contact <strong>Mohammed Asif Ali Khan Durrani</strong> at <a href="mailto:zohebalikhandigital@gmail.com">zohebalikhandigital@gmail.com</a>.</p>
     </section>
 
